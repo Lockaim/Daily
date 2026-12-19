@@ -160,7 +160,8 @@ const A={
  fs:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(),
  set:openSet,dclose:()=>$('#dlg').close(),
  sset:()=>{localStorage.setItem(CK,JSON.stringify({id:$('#gid').value.trim(),token:$('#gtk').value.trim()}));
-  commit(s=>{s.slots=s.slots.map((x,i)=>({time:$('#st'+i).value||x.time,label:$('#sl'+i).value||x.label}));s.settings.excl=L($('#ex').value);s.settings.white=L($('#wh').value)},'Paramètres enregistrés');
+  const n={slots:S.slots.map((x,i)=>({time:$('#st'+i).value||x.time,label:$('#sl'+i).value||x.label})),excl:L($('#ex').value),white:L($('#wh').value)};
+  if(JSON.stringify(n)!==JSON.stringify({slots:S.slots,excl:S.settings.excl,white:S.settings.white}))commit(s=>{s.slots=n.slots;s.settings.excl=n.excl;s.settings.white=n.white},'Paramètres enregistrés'); // sans changement réel, pas de nouvel updatedAt : l'appareil reçoit au lieu d'envoyer
   $('#dlg').close();ss.t=cfg().id?'Synchro configurée':'Local uniquement';paintSync();poll();sync()},
  exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='planning-repas.json';a.click()},
  cpj:()=>{const j=JSON.stringify(S,null,1);$('#js').value=j;navigator.clipboard?.writeText(j);toast('JSON copié')},
