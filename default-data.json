@@ -1,0 +1,41 @@
+{
+"updatedAt":"1970-01-01T00:00:00.000Z",
+"slots":[{"time":"08:00","label":"Petit-déjeuner"},{"time":"10:00","label":"Collation matin"},{"time":"12:30","label":"Repas midi"},{"time":"16:30","label":"Goûter"},{"time":"20:00","label":"Repas soir"}],
+"settings":{
+ "excl":["lait","fromage","parmesan","emmental","mozzarella","comté","gruyère","beurre","crème fraîche","mascarpone","ricotta","lactose","feta","chèvre","courgette","courge","potiron","potimarron","butternut","citrouille","pâtisson","concombre","poivron","paprika","piment","cayenne","piquillo","espelette"],
+ "white":["boisson d'avoine","lait d'avoine","lait de soja","lait d'amande","lait de coco","crème de soja","yaourt au soja","yaourt soja","whey","beurre de cacahuète"]
+},
+"templates":[
+{"id":"pan","title":"Pancakes protéinés","ingredients":["50 g flocons d'avoine","30 g whey vanille","1 banane mûre","1–2 œufs","70 ml boisson d'avoine","1/2 c. à c. levure chimique","Topping : compote sans sucres ajoutés, fruits rouges surgelés ou purée de cacahuète"],"prepNote":"Mixer, cuire à la poêle 2 min par face.","storage":"minute","prepTimeMin":15},
+{"id":"fruit","title":"Fruit de saison + oléagineux","ingredients":["1 pomme ou clémentine","25 g amandes ou noix de cajou"],"storage":"placard"},
+{"id":"gou","title":"Yaourt soja, flocons et cacahuète","ingredients":["150–200 g yaourt au soja nature ou vanille","25 g flocons d'avoine","1 c. à s. purée de cacahuète","1 banane ou compote"],"storage":"frigo"},
+{"id":"bol","title":"Bœuf haché bolognaise + pâtes complètes + brocolis","ingredients":["160 g bœuf haché","coulis de tomate nature","oignon","levure maltée","80 g pâtes complètes","brocolis"],"prepNote":"Préparé au batch du dimanche, boîte au frigo.","storage":"frigo","prepTimeMin":10},
+{"id":"pou","title":"Poulet crème de soja et champignons + riz + haricots verts","ingredients":["150 g poulet (dés)","crème de soja","champignons","75 g riz basmati","haricots verts"],"prepNote":"Préparé au batch du dimanche, boîte au frigo.","storage":"frigo","prepTimeMin":10},
+{"id":"pou2","title":"Poulet crème de soja et champignons + riz + haricots verts","ingredients":["150 g poulet (dés)","crème de soja","champignons","75 g riz basmati","haricots verts"],"prepNote":"Boîte congelée dimanche, à sortir mercredi soir.","storage":"congelo","prepTimeMin":5},
+{"id":"thon","title":"Thon aux olives + semoule + carottes + avocat","ingredients":["thon aux olives Petit Navire (1 boîte)","semoule","carottes râpées","1/2 avocat","jeunes pousses"],"storage":"minute","prepTimeMin":10},
+{"id":"porc","title":"Porc moutarde + patate douce + épinards","ingredients":["porc (2 tranches)","moutarde","patate douce","épinards"],"prepNote":"Préparé au batch jeudi/vendredi.","storage":"frigo","prepTimeMin":5},
+{"id":"poi1","title":"Poisson (saumon ou colin citron-aneth) + riz + brocolis","ingredients":["poisson surgelé (saumon ou colin citron-aneth)","75 g riz basmati","brocolis"],"prepNote":"Décongeler la veille.","storage":"congelo","prepTimeMin":15},
+{"id":"poi2","title":"Poisson citron-aneth + patate douce + haricots verts","ingredients":["poisson surgelé (citron-aneth)","patate douce","haricots verts"],"prepNote":"Décongeler la veille.","storage":"congelo","prepTimeMin":15},
+{"id":"porcs","title":"Porc sauce soja + riz + épinards","ingredients":["porc (2 tranches)","sauce soja","riz basmati","épinards"],"storage":"frigo","prepTimeMin":5}
+],
+"week":[
+["pan","fruit","bol","gou","pou"],
+["pan","fruit","pou","gou","bol"],
+["pan","fruit","bol","gou","pou"],
+["pan","fruit","pou2","gou","thon"],
+["pan","fruit","porc","gou","poi1"],
+["pan","fruit","porc","gou","thon"],
+["pan","fruit","poi2","gou","porcs"]
+],
+"prep":[
+{"title":"Dimanche, 35 min","steps":["Pâtes complètes et riz basmati en parallèle","Bœuf haché bolognaise (10 min)","Dés de poulet crème de soja et champignons (12 min)","Brocolis et haricots verts vapeur (6 min)","Mise en boîtes : 6 au frigo, 1 poulet au congélateur"]},
+{"title":"Jeudi ou vendredi, 20 min","steps":["6 tranches de porc (3 min par face)","Patates douces en dés (15 min, air fryer ou four)","Épinards tombés à la poêle (2 min)"]}
+],
+"shop":[
+["Protéines & poisson","Bœuf haché","500 g"],["Protéines & poisson","Poulet (dés)","600 g"],["Protéines & poisson","Porc (tranches)","6 tranches"],["Protéines & poisson","Thon aux olives Petit Navire","2 boîtes"],["Protéines & poisson","Poisson surgelé (saumon ou colin)","1 sachet"],
+["Pancakes","Flocons d'avoine","1 kg"],["Pancakes","Œufs","x12–15"],["Pancakes","Bananes",""],["Pancakes","Boisson d'avoine",""],["Pancakes","Levure chimique",""],["Pancakes","Fruits rouges surgelés",""],
+["Féculents & légumes","Riz basmati",""],["Féculents & légumes","Pâtes complètes",""],["Féculents & légumes","Semoule",""],["Féculents & légumes","Patates douces",""],["Féculents & légumes","Brocolis surgelés",""],["Féculents & légumes","Haricots verts surgelés",""],["Féculents & légumes","Épinards",""],["Féculents & légumes","Champignons",""],["Féculents & légumes","Oignon",""],["Féculents & légumes","Carottes râpées",""],["Féculents & légumes","Jeunes pousses",""],["Féculents & légumes","Avocat",""],["Féculents & légumes","Citron",""],
+["Sans lactose & épicerie","Crème de soja","x2"],["Sans lactose & épicerie","Coulis de tomate nature",""],["Sans lactose & épicerie","Levure maltée",""],["Sans lactose & épicerie","Moutarde",""],["Sans lactose & épicerie","Sauce soja",""],["Sans lactose & épicerie","Aneth",""],["Sans lactose & épicerie","Thym",""],["Sans lactose & épicerie","Huile d'olive ou de colza",""],
+["Collations","Yaourts au soja","x8"],["Collations","Purée de cacahuète 100 %",""],["Collations","Pommes / clémentines",""],["Collations","Amandes / noix de cajou",""],["Collations","Compotes sans sucres ajoutés",""]
+]
+}

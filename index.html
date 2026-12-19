@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planning repas</title>
+<meta name="theme-color" content="#0c0f12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Repas">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="hd">
+  <b>Planning repas</b>
+  <span class="sy">Local uniquement</span>
+  <button data-act="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+  <button data-act="tv" title="Mode TV (T)">TV</button>
+  <button data-act="set" title="Paramètres" aria-label="Paramètres">⚙</button>
+</header>
+<nav id="nav" aria-label="Navigation">
+  <button data-act="v" data-v="day" title="Jour (J)">Jour</button>
+  <button data-act="v" data-v="week" title="Semaine (W)">Semaine</button>
+  <button data-act="v" data-v="lib">Modèles / Prep</button>
+  <button data-act="v" data-v="shop">Courses</button>
+</nav>
+<main id="main"></main>
+<aside id="panel" hidden aria-label="Édition du repas"></aside>
+<dialog id="dlg"></dialog>
+<div id="toast" hidden role="status"></div>
+<noscript>Cette application nécessite JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
