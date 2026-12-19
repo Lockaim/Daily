@@ -67,7 +67,7 @@ function vWeek(){
 }
 function vLib(){
  const opt=a=>a.map((x,i)=>`<option value="${i}">${esc(x.label||x)}</option>`).join('');
- return`<h2>Modèles</h2><div class="grid">${S.templates.map((t,n)=>`<article class="card"><h3>${esc(t.title)}</h3><p>${esc(t.ingredients.join(', '))}</p><div class="row"><select id="td${n}">${opt(DAYS)}</select><select id="ts${n}">${opt(S.slots)}</select></div><button data-act="addt" data-n="${n}">Ajouter au planning</button></article>`).join('')}</div>
+ return`<h2>Modèles</h2><div class="grid">${S.templates.map((t,n)=>`<article class="card"><h3>${esc(t.title)}</h3>${hits(t.title+'\n'+t.ingredients.join('\n')).length?'<span class="bd">⚠ Ingrédient exclu</span>':''}<p>${esc(t.ingredients.join(', '))}</p><div class="row"><select id="td${n}">${opt(DAYS)}</select><select id="ts${n}">${opt(S.slots)}</select></div><button data-act="addt" data-n="${n}">Ajouter au planning</button></article>`).join('')}</div>
  <h2>Sessions de batch-prep</h2><div class="grid">${S.prep.map((p,pi)=>`<article class="card"><h3>${esc(p.title)}</h3>${p.steps.map((s,si)=>`<label class="chk"><span><input type="checkbox" data-act="pchk" data-p="${pi}" data-s="${si}" ${s.d?'checked':''}><span class="${s.d?'dn':''}">${esc(s.t)}</span></span></label>`).join('')}</article>`).join('')}</div>`;
 }
 function vShop(){
@@ -119,9 +119,9 @@ function openSet(){
  $('#dlg').innerHTML=`<h2>Paramètres</h2><h3>Créneaux</h3>${S.slots.map((s,i)=>`<div class="row"><input type="time" id="st${i}" value="${s.time}"><input id="sl${i}" value="${esc(s.label)}"></div>`).join('')}
  <h3>Garde-fou alimentaire (séparer par des virgules)</h3><label>Ingrédients exclus<textarea id="ex" rows="4">${L(S.settings.excl)}</textarea></label><label>Liste blanche<textarea id="wh" rows="3">${L(S.settings.white)}</textarea></label>
  <h3>Synchro Gist privé</h3><label>Gist ID<input id="gid" value="${esc(c.id||'')}" autocomplete="off"></label><label>Token (scope Gists lecture/écriture)<input id="gtk" type="password" value="${esc(c.token||'')}" autocomplete="off"></label>
- <h3>Données</h3><textarea id="js" rows="3" placeholder="JSON exporté ou à importer"></textarea>
- <div class="row"><button data-act="exp">Exporter .json</button><button data-act="cpj">Copier le JSON</button><button data-act="imp">Importer le texte</button><label class="row" style="margin:0">Importer un fichier<input type="file" id="fi" accept=".json"></label></div>
- <div class="row"><button data-act="rst">Réinitialiser (données par défaut)</button><button data-act="tvl">Copier le lien TV</button></div>
+ <h3>Ajouter des repas (JSON de Gemini)</h3><textarea id="gj" rows="4" placeholder="Colle ici le JSON de repas"></textarea><button data-act="gimp">Ajouter aux modèles et aux courses</button><h3>Sauvegarde</h3><textarea id="js" rows="3" placeholder="JSON exporté ou à restaurer"></textarea>
+ <div class="row"><button data-act="exp">Exporter .json</button><button data-act="cpj">Copier le JSON</button><button data-act="imp">Restaurer le texte (remplace tout)</button><label class="row" style="margin:0">Importer un fichier<input type="file" id="fi" accept=".json"></label></div>
+ <div class="row"><button data-act="nw">Nouvelle semaine (statuts à zéro)</button><button data-act="rst">Réinitialiser (données par défaut)</button><button data-act="tvl">Copier le lien TV</button></div>
  <div class="row"><button class="pri" data-act="sset">Enregistrer</button><button data-act="dclose">Fermer</button></div>`;
  $('#dlg').showModal();
 }
@@ -165,6 +165,16 @@ const A={
  exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='planning-repas.json';a.click()},
  cpj:()=>{const j=JSON.stringify(S,null,1);$('#js').value=j;navigator.clipboard?.writeText(j);toast('JSON copié')},
  imp:()=>importJSON($('#js').value),
+ nw:()=>commit(s=>Object.values(s.meals).forEach(m=>{m.status='todo';m.datePrep=null}),'Nouvelle semaine : statuts remis à zéro'),
+ gimp:()=>{ // ajoute des repas (modèles) et des articles de courses sans toucher au reste
+  let o;try{o=JSON.parse($('#gj').value.replace(/```(?:json)?/g,'').trim())||{}}catch{return toast('JSON invalide')}
+  const ms=(Array.isArray(o)?o:o.meals||[]).filter(m=>m&&m.title&&Array.isArray(m.ingredients)),sh=(o.shop||[]).filter(i=>i&&i.name);
+  if(!ms.length&&!sh.length)return toast('Aucun repas ni article trouvé');
+  const bad=ms.filter(m=>hits(m.title+'\n'+m.ingredients.join('\n')).length).length;
+  commit(s=>{ms.forEach(m=>s.templates.push({id:uid(),title:String(m.title),ingredients:m.ingredients.map(String),prepNote:String(m.prepNote||''),storage:['frigo','congelo','placard','minute'].includes(m.storage)?m.storage:'minute',prepTimeMin:+m.prepTimeMin||0}));
+   sh.forEach(i=>s.shop.push({id:uid(),g:String(i.group||'Depuis le planning'),n:String(i.name),q:String(i.qty||''),done:false}))},
+   ms.length+' repas et '+sh.length+' article(s) ajoutés'+(bad?' ('+bad+' avec un ingrédient exclu)':''));
+  $('#dlg').close()},
  rst:async()=>{if(!confirm('Réinitialiser toutes les données ?'))return;const d=await defaults();commit(s=>{Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,d)},'Données par défaut restaurées');$('#dlg').close()},
  tvl:()=>{navigator.clipboard?.writeText(location.origin+location.pathname+'?mode=tv');toast('Lien TV copié')}
 };
