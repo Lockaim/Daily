@@ -129,6 +129,34 @@ function importJSON(t){try{const o=JSON.parse(t);if(!o.slots||!o.meals)throw 0;c
 const L=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
 const base=s=>norm(s).replace(/^[\d\s\/.,–-]+(g|kg|ml|l|c\. a [sc]\.|tranches?)?\s+/,'').trim();
 
+/* ---------- totaux de courses : additionne les quantités du planning ---------- */
+const FIXED=['g','kg','ml','cl','l','c. à c.','c. à s.'],SW=['de','du','des','la','le','ou','au','aux','d','l','et'],
+fmt=v=>String(Math.round(v*100)/100).replace('.',','),
+stem=s=>norm(s).replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9œ]+/g,' ').split(' ').filter(w=>w&&!SW.includes(w)).map(w=>w.replace(/s$/,'')).join(' '),
+same=(a,b)=>{const x=new Set(a.split(' ')),y=new Set(b.split(' '));return !!a&&!!b&&([...x].every(w=>y.has(w))||[...y].every(w=>x.has(w)))};
+function parseIng(x){ // "150 g poulet (dés)", "1/2 avocat", "1–2 œufs", "porc (2 tranches)" => {name,q,u}
+ const num=v=>v.includes('/')?v.split('/')[0]/v.split('/')[1]:parseFloat(v.replace(',','.'));
+ let m,q=null,u='',name=x.trim();
+ if(m=name.match(/^(\d+(?:[.,]\d+)?\/\d+|\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(kg|g|ml|cl|l|c\. à [sc]\.|tranches?)?\s+(.+)$/i)){
+  q=num(m[2]||m[1]);u=(m[3]||'').toLowerCase();name=m[4].replace(/^(de |d')/i,'')}
+ else if(m=name.match(/^(.*?)\s*\((\d+(?:[.,]\d+)?)\s*([^\d)]+?)\)\s*$/)){name=m[1];q=num(m[2]);u=m[3].trim().toLowerCase()}
+ if(u==='kg'){q*=1000;u='g'}else if(u==='l'){q*=1000;u='ml'}else if(u==='cl'){q*=10;u='ml'}else if(u&&!FIXED.includes(u))u=u.replace(/s$/,'');
+ return{name:name.trim(),q,u};
+}
+function totals(){ // ingrédients des repas pas encore mangés ni sautés, regroupés par nom
+ const T=new Map();
+ Object.values(S.meals).filter(m=>m.status!=='eaten'&&m.status!=='skipped').forEach(m=>m.ingredients.forEach(x=>{
+  if(/^topping/i.test(x))return;const p=parseIng(x),k=stem(p.name);if(!k)return;
+  const t=T.get(k)||{name:p.name,u:{},n:0};if(p.q==null)t.n++;else t.u[p.u]=(t.u[p.u]||0)+p.q;T.set(k,t)}));
+ return T;
+}
+function qstr(t){
+ const a=Object.entries(t.u).map(([u,q])=>{if(u==='g'&&q>=1000){q/=1000;u='kg'}else if(u==='ml'&&q>=1000){q/=1000;u='l'}
+  return fmt(q)+(u?' '+(FIXED.includes(u)||q<=1?u:u+'s'):'')});
+ if(t.n)a.push(t.n+' repas');
+ return a.join(' + ');
+}
+
 /* ---------- actions (délégation d'événements) ---------- */
 const A={
  v:t=>setView(t.dataset.v),
@@ -148,10 +176,18 @@ const A={
  sdel:t=>commit(s=>{s.shop=s.shop.filter(i=>i.id!==t.dataset.id)}),
  sadd:()=>{const n=$('#sn').value.trim();if(!n)return;const q=$('#sq').value.trim(),g=$('#sg').value;
   commit(s=>{s.shop.push({id:uid(),g,n,q,done:false})});if(hits(n).length)toast('Attention : ingrédient exclu')},
- sgen:()=>{const ex=S.shop.map(i=>norm(i.n)),add=[];
-  Object.values(S.meals).forEach(m=>m.ingredients.forEach(x=>{if(/^topping/i.test(x))return;const b=base(x).slice(0,5);
-   if(b&&!ex.some(e=>e.includes(b))&&!add.some(a=>base(a).includes(b)))add.push(x)}));
-  commit(s=>add.forEach(x=>s.shop.push({id:uid(),g:'Depuis le planning',n:x,q:'',done:false})),add.length+' article(s) ajouté(s)')},
+ sgen:()=>{ // additionne les quantités ; ne touche jamais à une quantité saisie à la main
+  const T=totals();let add=0,upd=0;
+  commit(s=>{
+   s.shop=s.shop.filter(i=>!(i.auto&&i.g==='Depuis le planning'&&!T.has(i.key))); // lignes générées devenues inutiles
+   s.shop.forEach(i=>{if(i.auto&&!T.has(i.key)){i.q='';delete i.auto;delete i.key}});
+   T.forEach((t,k)=>{const q=qstr(t),a=s.shop.find(i=>i.auto&&i.key===k);
+    if(a){a.q=q;upd++;return}
+    const m=s.shop.find(i=>!i.auto&&!i.key&&same(stem(i.n),k));
+    if(m){if(!m.q){m.q=q;m.auto=true;m.key=k;upd++}return}
+    s.shop.push({id:uid(),g:'Depuis le planning',n:t.name[0].toUpperCase()+t.name.slice(1),q,done:false,auto:true,key:k});add++});
+  });
+  toast(add+' article(s) ajouté(s), '+upd+' quantité(s) calculée(s)',1)},
  scopy:()=>{const gs=[...new Set(S.shop.map(i=>i.g))],txt=gs.map(g=>g+'\n'+S.shop.filter(i=>i.g===g).map(i=>(i.done?'[x] ':'[ ] ')+i.n+(i.q?' ('+i.q+')':'')).join('\n')).join('\n\n');
   navigator.clipboard?.writeText(txt).then(()=>toast('Liste copiée'),()=>toast('Copie impossible'))},
  suncheck:()=>commit(s=>s.shop.forEach(i=>i.done=false)),
