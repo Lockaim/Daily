@@ -25,11 +25,11 @@ Autres raccourcis : `←` `→` changer de jour, `Échap` fermer, `Ctrl+Z` annul
 
 1. Copiez le prompt ci-dessous dans Gemini (changez la première phrase selon vos besoins).
 2. Copiez **uniquement** le bloc JSON de sa réponse.
-3. Dans l'app : **⚙ Paramètres → Ajouter des repas (JSON de Gemini)**, collez, puis cliquez sur **Ajouter aux modèles et aux courses**.
+3. Dans l'app : **⚙ Paramètres → Importer depuis Gemini**, collez, puis cliquez sur **Importer**.
 4. Onglet **Modèles / Prep** : pour chaque repas, choisissez un jour et un créneau, puis **Ajouter au planning**.
 5. Onglet **Courses** : **Compléter depuis le planning** ajoute les ingrédients qui manquent.
 
-Les repas importés vont dans la bibliothèque, jamais directement dans le planning. Un repas contenant un ingrédient exclu porte un badge orange.
+Les repas du bloc `meals` vont dans la bibliothèque. Ceux du bloc `week` (voir plus bas) sont placés directement dans le planning. Un repas contenant un ingrédient exclu porte un badge orange.
 
 ### Prompt pour Gemini
 
@@ -58,9 +58,36 @@ Règles :
 
 Si vous ne voulez pas de liste de courses, supprimez le bloc `"shop"` avant de coller, ou ne l'utilisez pas.
 
+### Importer un planning de semaine
+
+Pour que Gemini remplisse directement les cases du planning, utilisez le bloc `week` : une entrée par repas, avec le jour et le créneau. Les cases présentes dans le JSON remplacent celles du planning ; toutes les autres restent telles quelles. Le bouton **Annuler** du message qui suit l'import (ou `Ctrl+Z`) ramène l'état précédent. Les repas importés sont à l'état « À faire ». Ensuite, **Courses → Compléter depuis le planning** calcule la liste de courses.
+
+```
+Tu es mon assistant de planification de repas. Compose-moi mon planning de la semaine : un repas de midi et un repas du soir pour chaque jour, du lundi au dimanche (riche en protéines, avec un batch-cooking le dimanche).
+
+Contraintes : zéro produit laitier (les alternatives végétales soja, avoine, amande et coco sont autorisées), zéro courgette et autres cucurbitacées, zéro poivron, piment et paprika.
+
+Réponds UNIQUEMENT avec un bloc JSON valide, sans texte avant ni après, au format :
+{
+  "week": [
+    {"day": "Lundi", "slot": "midi", "title": "Nom du repas", "ingredients": ["150 g poulet (dés)", "75 g riz basmati", "haricots verts"], "prepNote": "Conseil de préparation ou de cuisson", "storage": "frigo", "prepTimeMin": 15},
+    {"day": "Lundi", "slot": "soir", "title": "Autre repas", "ingredients": ["160 g bœuf haché", "80 g pâtes complètes"], "prepNote": "Réchauffer", "storage": "frigo", "prepTimeMin": 5}
+  ]
+}
+
+Règles :
+- "day" vaut exactement : Lundi, Mardi, Mercredi, Jeudi, Vendredi, Samedi ou Dimanche.
+- "slot" vaut exactement : petit-dejeuner, collation, midi, gouter ou soir.
+- "storage" vaut exactement : frigo, congelo, placard ou minute.
+- "prepTimeMin" est un nombre de minutes.
+- Chaque ingrédient est une chaîne : quantité éventuelle, puis le nom de l'aliment ("thon aux olives (1 boîte)", pas "1 boîte de thon").
+- Une entrée par repas, et seulement pour les créneaux demandés.
+```
+
 ## 4. Liste de courses
 
 - Cochez les articles au fur et à mesure. **Tout décocher** remet la liste à zéro.
+- **Compléter depuis le planning** additionne les quantités de tous les repas pas encore mangés ni sautés : 7 fois « 75 g riz basmati » donne « 525 g ». Un ingrédient sans quantité affiche « N repas ». Les quantités que vous avez saisies à la main ne sont jamais écrasées. Relancer le bouton recalcule uniquement les lignes qu'il a créées ou renseignées lui-même.
 - **Copier la liste** donne un texte propre à coller dans Notes ou WhatsApp.
 - Les articles dont le nom contient un ingrédient exclu portent un badge orange.
 
@@ -85,7 +112,7 @@ Les statuts ne se remettent pas à zéro tout seuls. En début de semaine : **�
 
 ## 8. Pièges à connaître
 
-- **Restaurer le texte (remplace tout)** écrase l'ensemble de vos données. Pour ajouter des repas, utilisez uniquement la zone « Ajouter des repas ».
+- **Restaurer le texte (remplace tout)** écrase l'ensemble de vos données. Pour ajouter des repas, utilisez uniquement la zone « Importer depuis Gemini ».
 - **Réinitialiser** remet les données par défaut et remplace aussi la version du cloud. `Ctrl+Z` permet de revenir en arrière tant que la page n'est pas rechargée.
 - Après une mise à jour des fichiers sur GitHub, rechargez avec `Ctrl+F5` pour éviter l'ancienne version en cache.
 
